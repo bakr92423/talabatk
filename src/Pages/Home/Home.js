@@ -141,7 +141,7 @@ const Home = () => {
                     <h6 className="fw-bold m-0">اكتشف حسب الفئة</h6>
                 </div>
 
-                <div className="categories justify-content-center fw-bold mt-2">
+                <div className="categories  fw-bold mt-2">
                     {typeStore.map((item) => {
                         return (
                             <div className="cat active fw-bold " onClick={() => navigate(`/stores?type=${item.slug}`)} ><img className="imgCatCategory" src={item.image} /><span>{item.name}</span></div>
