@@ -83,7 +83,7 @@ const Home = () => {
                 setStores(resData)
                 setResult(getData.data.result)
             } else {
-                const getData = await axios.get(`${URL}/api/store?limit=10&skip=1`, { headers: { "Content-Type": "application/json" } })
+                const getData = await axios.get(`${URL}/api/store?limit=20&skip=1`, { headers: { "Content-Type": "application/json" } })
                 const resData = getData.data.data
                 setStores(resData)
                 
@@ -137,7 +137,7 @@ const Home = () => {
                     </div>
                 </a>
 
-                <div className="d-flex justify-content-between align-items-center mt-4">
+                <div className="d-flex justify-content-between  mt-4">
                     <h6 className="fw-bold m-0">اكتشف حسب الفئة</h6>
                 </div>
 

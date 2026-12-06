@@ -307,7 +307,7 @@ const StoreMenuPage = () => {
                 className="product-modal-note-input"
                 value={modalNote}
                 onChange={(e) => setModalNote(e.target.value)}
-                placeholder="مثال: من غير بصل..."
+                placeholder="اكتب ملاحظاتك"
               />
 
               <div className="product-modal-footer">
