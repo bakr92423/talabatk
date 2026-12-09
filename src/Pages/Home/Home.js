@@ -83,7 +83,7 @@ const Home = () => {
                 setStores(resData)
                 setResult(getData.data.result)
             } else {
-                const getData = await axios.get(`${URL}/api/store?limit=20&skip=1`, { headers: { "Content-Type": "application/json" } })
+                const getData = await axios.get(`${URL}/api/store`, { headers: { "Content-Type": "application/json" } })
                 const resData = getData.data.data
                 setStores(resData)
                 
