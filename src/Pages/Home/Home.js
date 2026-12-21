@@ -15,18 +15,19 @@ const Home = () => {
     const URL = 'https://talabatak-ebon.vercel.app'
     const navigate = useNavigate()
 
-    // ============ منطق الإغلاق - على حسب الاسكيما بتاعتك ============
+    // ============ تظبيط صور Cloudinary ============
+    const getOptimizedImage = (url, width = 400) => {
+        if (!url || typeof url !== 'string') return url;
+        if (!url.includes('res.cloudinary.com')) return url;
+        if (url.includes('q_auto') || url.includes('/w_')) return url;
+        return url.replace('/upload/', `/upload/w_${width},c_limit,q_auto,f_auto/`);
+    };
+
     const isStoreClosed = (store) => {
         if (!store) return true;
-
-        // 1) مغلق يدوي من الزرار
         if (store.isOpen === false) return true;
-
-        // 2) متعطل من الأدمن
         if (store.isActive === false) return true;
 
-        // 3) مغلق بسبب مواعيد العمل
-        // openingTime / closingTime عندك String زي "09:00" أو "9:00 PM"
         if (store.openingTime && store.closingTime) {
             const toMinutes = (t) => {
                 const s = String(t).trim();
@@ -45,7 +46,6 @@ const Home = () => {
             const openMin = toMinutes(store.openingTime);
             const closeMin = toMinutes(store.closingTime);
 
-            // لو بيقفل بعد نص الليل، مثال: من 11 PM لـ 2 AM
             if (closeMin < openMin) {
                 const isOpenNow = nowMin >= openMin || nowMin < closeMin;
                 return !isOpenNow;
@@ -58,7 +58,6 @@ const Home = () => {
         return false;
     };
 
-    // ============ الترتيب: المفتوح الأول، المغلق تحت ============
     const sortedStores = useMemo(() => {
         return [...stores].sort((a, b) => {
             const aClosed = isStoreClosed(a) ? 1 : 0;
@@ -86,7 +85,6 @@ const Home = () => {
                 const getData = await axios.get(`${URL}/api/store`, { headers: { "Content-Type": "application/json" } })
                 const resData = getData.data.data
                 setStores(resData)
-                
                 setResult(getData.data.result)
             }
         } catch (error) {
@@ -144,7 +142,10 @@ const Home = () => {
                 <div className="categories  fw-bold mt-2">
                     {typeStore.map((item) => {
                         return (
-                            <div className="cat active fw-bold " onClick={() => navigate(`/stores?type=${item.slug}`)} ><img className="imgCatCategory" src={item.image} /><span>{item.name}</span></div>
+                            <div key={item._id || item.slug} className="cat active fw-bold " onClick={() => navigate(`/stores?type=${item.slug}`)} >
+                                <img className="imgCatCategory" src={getOptimizedImage(item.image, 200)} alt={item.name} loading="lazy" decoding="async" />
+                                <span>{item.name}</span>
+                            </div>
                         )
                     })}
                 </div>
@@ -158,10 +159,15 @@ const Home = () => {
                         autoplay={{ delay: 3000, disableOnInteraction: false }}
                         pagination={{ clickable: true }}
                     >
-                        {ads.map((item) => {
+                        {ads.map((item, index) => {
                             return (
-                                <SwiperSlide>
-                                    <img src={item.image} />
+                                <SwiperSlide key={item._id || index}>
+                                    <img
+                                        src={getOptimizedImage(item.image, 1000)}
+                                        alt={item.title || ''}
+                                        loading={index === 0 ? 'eager' : 'lazy'}
+                                        decoding="async"
+                                    />
                                 </SwiperSlide>
                             )
                         })}
@@ -182,7 +188,10 @@ const Home = () => {
                                 onClick={() => handleStoreClick(item)}
                                 style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }}
                             >
-                                <div className="col-lg-3 " ><img src={item.image} className="res-img col-lg-12 " /> <span className="res-offer"></span></div>
+                                <div className="col-lg-3 " >
+                                    <img src={getOptimizedImage(item.image, 400)} className="res-img col-lg-12" alt={item.name} loading="lazy" decoding="async" />
+                                    <span className="res-offer"></span>
+                                </div>
                                 <div className="res-info col-lg-5 p-2">
                                     <div className="d-flex justify-content-between">
                                         <strong>{item.name}</strong>

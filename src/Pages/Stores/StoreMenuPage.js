@@ -10,16 +10,12 @@ const StoreMenuPage = () => {
   const [loading, setLoading] = useState(true);
   const URL='https://talabatak-ebon.vercel.app'
 
-  // === الجديد: تظبيط صور Cloudinary ===
-  // بيحول أي لينك Cloudinary لـ w_800,q_auto,f_auto لوحده
-  // لو الصورة مش Cloudinary بيرجعها زي ما هي
-  const getOptimizedImage = (url, width = 800) => {
+  // === تظبيط صور Cloudinary ===
+  const getOptimizedImage = (url, width = 400) => {
     if (!url || typeof url !== 'string') return url;
     if (!url.includes('res.cloudinary.com')) return url;
-    // لو متظبطة أصلاً، متكررهاش
     if (url.includes('q_auto') || url.includes('/w_')) return url;
-    // حط التحويل بعد /upload/
-    return url.replace('/upload/', `/upload/w_${width},q_auto,f_auto/`);
+    return url.replace('/upload/', `/upload/w_${width},c_limit,q_auto,f_auto/`);
   };
 
   const [cartData, setCartData] = useState(() => {
@@ -35,7 +31,6 @@ const StoreMenuPage = () => {
   const [pendingVariant, setPendingVariant] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // === الجديد: ويندو عرض الصنف ===
   const [viewProduct, setViewProduct] = useState(null);
   const [modalQty, setModalQty] = useState(1);
   const [modalNote, setModalNote] = useState('');
@@ -45,7 +40,6 @@ const StoreMenuPage = () => {
     setViewProduct(product);
     setModalQty(1);
     setModalNote('');
-    // لو ليه أحجام اختار أول حجم افتراضي
     setModalVariant(product?.variants?.length > 0 ? product.variants[0] : null);
   };
 
@@ -56,23 +50,18 @@ const StoreMenuPage = () => {
     setModalVariant(null);
   };
 
-  // سعر الصنف اللي في الويندو
   const getModalPrice = () => {
     if (!viewProduct) return 0;
     if (modalVariant) return Number(modalVariant?.priceAfterDiscount || modalVariant?.price || 0);
     return Number(viewProduct?.priceAfterDiscount || viewProduct?.price || 0);
   };
 
-  // إضافة من داخل الويندو بالكمية والملاحظة
   const addFromModal = () => {
     if (!viewProduct) return;
     const productId = viewProduct._id || viewProduct.id;
     const variant = modalVariant;
     const realStoreId = viewProduct?.store?._id || viewProduct?.store;
     const cartKey = getCartKey(productId, variant);
-
-    // جهز الملاحظة - هنحفظها مع الصنف لو عندك notes في السلة
-    // لو مش عندك نظام ملاحظات في السلة، الملاحظة هتتخزن هنا مؤقتا
     const noteToSave = modalNote.trim();
 
     if (!cartData.storeId || cartData.storeId === slug) {
@@ -82,14 +71,11 @@ const StoreMenuPage = () => {
         storeName: slug,
         storeDbId: realStoreId,
         items: { ...prev.items, [cartKey]: (prev.items[cartKey] || 0) + modalQty },
-        // خزن الملاحظات لو حابب تستخدمها في صفحة السلة / الطلب
         notes: { ...(prev.notes || {}), [cartKey]: noteToSave }
       }));
       closeProductModal();
     } else {
-      setPendingProduct(productId);
       setPendingVariant(variant);
-      // هنحتاج نضيف الكمية بعد المسح - خزنها مؤقتا
       setPendingProduct({ id: productId, qty: modalQty, variant, note: noteToSave });
       setShowClearModal(true);
     }
@@ -186,7 +172,6 @@ const StoreMenuPage = () => {
   };
 
   const confirmClearCart = () => {
-    // لو جاي من ويندو الصنف
     if (pendingProduct && typeof pendingProduct === 'object') {
       const cartKey = getCartKey(pendingProduct.id, pendingProduct.variant)
       setCartData({
@@ -245,7 +230,7 @@ const StoreMenuPage = () => {
               <div key={productId} className="product-card col-6 col-md-4 col-lg-2 mb-2" onClick={() => openProductModal(product)} style={{cursor:'pointer'}}>
                 <div className="product-img">
                   <img 
-                    src={getOptimizedImage(product.img || product.image, 800)} 
+                    src={getOptimizedImage(product.img || product.image, 400)} 
                     alt={product.name} 
                     loading="lazy"
                     decoding="async"
@@ -269,21 +254,19 @@ const StoreMenuPage = () => {
         </div>
       </div>
 
-      {/* === ويندو عرض الصنف - زي الصورة بالظبط === */}
       {viewProduct && (
         <div className="product-modal-overlay" onClick={closeProductModal}>
           <div className="product-modal" onClick={(e) => e.stopPropagation()} dir="rtl">
             <button className="product-modal-close" onClick={closeProductModal}>✕</button>
             
             <div className="product-modal-img">
-              <img src={getOptimizedImage(viewProduct.img || viewProduct.image, 1000)} alt={viewProduct.name} />
+              <img src={getOptimizedImage(viewProduct.img || viewProduct.image, 800)} alt={viewProduct.name} />
             </div>
 
             <div className="product-modal-body">
               <h2>{viewProduct.name}</h2>
               <p className="product-modal-desc">{viewProduct.description || viewProduct.desc || ''}</p>
 
-              {/* اختيار الحجم لو موجود */}
               {viewProduct.variants?.length > 0 && (
                 <div className="product-modal-variants">
                   {viewProduct.variants.map((v, i) => (
@@ -325,7 +308,6 @@ const StoreMenuPage = () => {
         </div>
       )}
 
-      {/* نافذة اختيار الحجم القديمة - لزرار + السريع */}
       {selectedProduct && (
         <div className="modal-overlay" onClick={()=>setSelectedProduct(null)}>
           <div className="modal-box" onClick={(e)=>e.stopPropagation()} dir="rtl">
