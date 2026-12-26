@@ -230,7 +230,7 @@ const StoreMenuPage = () => {
               <div key={productId} className="product-card col-6 col-md-4 col-lg-2 mb-2" onClick={() => openProductModal(product)} style={{cursor:'pointer'}}>
                 <div className="product-img">
                   <img 
-                    src={getOptimizedImage(product.img || product.image, 400)} 
+                    src={getOptimizedImage(product.img || product.image, 300)} 
                     alt={product.name} 
                     loading="lazy"
                     decoding="async"

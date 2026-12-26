@@ -163,7 +163,7 @@ const Home = () => {
                             return (
                                 <SwiperSlide key={item._id || index}>
                                     <img
-                                        src={getOptimizedImage(item.image, 1000)}
+                                        src={getOptimizedImage(item.image, 800)}
                                         alt={item.title || ''}
                                         loading={index === 0 ? 'eager' : 'lazy'}
                                         decoding="async"

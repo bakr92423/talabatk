@@ -11,6 +11,12 @@ const StoresPage = () => {
     const URL = 'https://talabatak-ebon.vercel.app'
     const navigate = useNavigate()
 
+    // === تصغير الصورة من رابط Cloudinary قبل العرض ===
+    const optimizedImage = (url, width = 200) => {
+        if (!url || !url.includes('/upload/')) return url
+        return url.replace('/upload/', `/upload/w_${width},f_auto,q_auto/`)
+    }
+
     // ============ منطق الفتح / الإغلاق - نفس اللي في Home ============
     const isStoreClosed = (store) => {
         if (!store) return true;
@@ -98,7 +104,7 @@ const StoresPage = () => {
 
             {/* التصنيفات المدورة */}
             <div className="d-flex col-12 justify-content-center storesBanner gap-3 overflow-auto px-3 pb-2 hide-scroll py-5">
-                <img src='/Images/Banner6.jpg' />
+                <img src='/Images/Banner6.jpg' alt="" />
             </div>
 
             {/* ليستة المطاعم */}
@@ -114,9 +120,9 @@ const StoresPage = () => {
                             style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer' }}
                         >
                             <div className="position-relative flex-shrink-0" style={{ width: '90px', height: '90px' }}>
-                                <img src={item.image} className="w-100 h-100 rounded-3 object-fit-cover" alt="" />
+                                <img src={optimizedImage(item.image, 200)} className="w-100 h-100 rounded-3 object-fit-cover" alt={item.name} loading="lazy" />
                                 <div className="store-logo">
-                                    <img src={item.image} className="w-100 h-100 object-fit-contain" alt="" />
+                                    <img src={optimizedImage(item.image, 200)} className="w-100 h-100 object-fit-contain" alt={item.name} loading="lazy" />
                                 </div>
                                 <div className="fav-icon">♡</div>
                             </div>

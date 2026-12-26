@@ -1,4 +1,3 @@
-
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 
@@ -9,6 +8,14 @@ const CartPage = () => {
   const [ordering, setOrdering] = useState(false);
   const [storeOrdered,setStoreOrdered]=useState("")
   const CART_KEY = 'talabat_cart';
+
+  // ============ تظبيط صور Cloudinary ============
+  const getOptimizedImage = (url, width = 160) => {
+    if (!url || typeof url !== 'string') return url;
+    if (!url.includes('res.cloudinary.com')) return url;
+    if (url.includes('q_auto') || url.includes('/w_')) return url;
+    return url.replace('/upload/', `/upload/w_${width},c_limit,q_auto,f_auto/`);
+  };
 
   const [cartData, setCartData] = useState(() => {
     try {
@@ -297,7 +304,7 @@ const CartPage = () => {
           return (
             <div className="cart-item card border-0 shadow-sm mb-3" key={line.cartKey}>
               <div className="card-body d-flex align-items-center">
-                <img src={line.product.img || line.product.image} alt={line.product.name} className="cart-img" />
+                <img src={getOptimizedImage(line.product.img || line.product.image, 160)} alt={line.product.name} className="cart-img" loading="lazy" decoding="async" />
                 <div className="flex-grow-1 me-3">
                   <h5 className="item-name mb-1">{line.product.name} {line.size ? `- ${line.size}` : ''}</h5>
                   <div className="d-flex justify-content-between align-items-center mt-2">
