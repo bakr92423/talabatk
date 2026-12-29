@@ -206,9 +206,9 @@ const StoreMenuPage = () => {
     const active = resData.filter(p => p.isActive !== false)
     let cats = [...new Set(active.map(p => (p.category?.name || "عام").trim()))]
 
-    // العروض آخر قسم
+    // العروض أول قسم
     const isOffers = (c) => c.includes("عروض")
-    cats = [...cats.filter(c => !isOffers(c)), ...cats.filter(isOffers)]
+    cats = [...cats.filter(isOffers), ...cats.filter(c => !isOffers(c))]
 
     setCategories(cats)
     setSelectedCat(prev => cats.includes(prev) ? prev : (cats[0] || ""))
