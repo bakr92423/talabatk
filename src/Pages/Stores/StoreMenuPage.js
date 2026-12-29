@@ -3,12 +3,12 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 const StoreMenuPage = () => {
-  const {slug}=useParams()
+  const { slug } = useParams()
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState(["الكل"]);
-  const [selectedCat, setSelectedCat] = useState("الكل");
+  const [categories, setCategories] = useState([]);
+  const [selectedCat, setSelectedCat] = useState("");
   const [loading, setLoading] = useState(true);
-  const URL='https://talabatak-ebon.vercel.app'
+  const URL = 'https://talabatak-ebon.vercel.app'
 
   // === تظبيط صور Cloudinary ===
   const getOptimizedImage = (url, width = 400) => {
@@ -195,19 +195,26 @@ const StoreMenuPage = () => {
     closeProductModal();
   };
 
-  const filteredProducts = products.filter(p=>p.isActive !== false && (  selectedCat === "الكل" || p.category?.name === selectedCat));
+  const filteredProducts = products.filter(p => p.isActive !== false && p.category?.name === selectedCat);
 
-  const getProducts=async()=>{
-    const getData=await axios.get(`${URL}/api/store/${slug}/products`,{headers: { "Content-Type": "application/json"} })
-    const resData=getData.data.data
+  const getProducts = async () => {
+    const getData = await axios.get(`${URL}/api/store/${slug}/products`, { headers: { "Content-Type": "application/json" } })
+    const resData = getData.data.data
     setProducts(resData)
-    const cats=[...new Set(resData.map(p=>p.category?.name||"عام"))]
-    setCategories(["الكل",...cats])
+
+    const active = resData.filter(p => p.isActive !== false)
+    let cats = [...new Set(active.map(p => p.category?.name || "عام"))]
+
+    // العروض الأول لو فيها منتجات، ولو فاضية مش هتظهر أصلًا
+    cats = cats.sort((a, b) => (a === "العروض" ? -1 : b === "العروض" ? 1 : 0))
+
+    setCategories(cats)
+    setSelectedCat(prev => cats.includes(prev) ? prev : (cats[0] || ""))
   }
 
-  useEffect(()=>{
+  useEffect(() => {
     getProducts()
-  },[slug])
+  }, [slug])
 
   return (
     <>
@@ -227,18 +234,18 @@ const StoreMenuPage = () => {
             const hasVariants = product.variants && product.variants.length > 0
             const displayPrice = hasVariants ? Math.min(...product.variants.map(v => Number(v.price))) : product.price
             return (
-              <div key={productId} className="product-card col-6 col-md-4 col-lg-2 mb-2" onClick={() => openProductModal(product)} style={{cursor:'pointer'}}>
+              <div key={productId} className="product-card col-6 col-md-4 col-lg-2 mb-2" onClick={() => openProductModal(product)} style={{ cursor: 'pointer' }}>
                 <div className="product-img">
-                  <img 
-                    src={getOptimizedImage(product.img || product.image, 300)} 
-                    alt={product.name} 
+                  <img
+                    src={getOptimizedImage(product.img || product.image, 300)}
+                    alt={product.name}
                     loading="lazy"
                     decoding="async"
                   />
                 </div>
                 <h3>{product.name}</h3>
                 <p className="price">{hasVariants ? `من ${displayPrice} جنيه` : `${product.price} جنيه`}</p>
-                
+
                 {qty === 0 ? (
                   <button className="add-btn" onClick={(e) => { e.stopPropagation(); addToCart(productId); }}>{hasVariants ? 'اختر الحجم +' : 'إضافة +'}</button>
                 ) : (
@@ -258,7 +265,7 @@ const StoreMenuPage = () => {
         <div className="product-modal-overlay" onClick={closeProductModal}>
           <div className="product-modal" onClick={(e) => e.stopPropagation()} dir="rtl">
             <button className="product-modal-close" onClick={closeProductModal}>✕</button>
-            
+
             <div className="product-modal-img">
               <img src={getOptimizedImage(viewProduct.img || viewProduct.image, 800)} alt={viewProduct.name} />
             </div>
@@ -309,12 +316,12 @@ const StoreMenuPage = () => {
       )}
 
       {selectedProduct && (
-        <div className="modal-overlay" onClick={()=>setSelectedProduct(null)}>
-          <div className="modal-box" onClick={(e)=>e.stopPropagation()} dir="rtl">
+        <div className="modal-overlay" onClick={() => setSelectedProduct(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} dir="rtl">
             <h3>{selectedProduct.name}</h3>
             <p>اختر الحجم</p>
             <div className="d-flex flex-column gap-2">
-              {selectedProduct.variants.map((v, i)=>{
+              {selectedProduct.variants.map((v, i) => {
                 const cartKey = getCartKey(selectedProduct._id, v)
                 const vQty = cart[cartKey] || 0
                 return (
@@ -324,12 +331,12 @@ const StoreMenuPage = () => {
                       <div>{v.price} جنيه</div>
                     </div>
                     {vQty === 0 ? (
-                      <button className="add-btn" onClick={()=>addToCart(selectedProduct._id, v)}>إضافة</button>
+                      <button className="add-btn" onClick={() => addToCart(selectedProduct._id, v)}>إضافة</button>
                     ) : (
                       <div className="qty-control">
-                        <button onClick={()=>addToCart(selectedProduct._id, v)}>+</button>
+                        <button onClick={() => addToCart(selectedProduct._id, v)}>+</button>
                         <span>{vQty}</span>
-                        <button onClick={()=>removeFromCart(selectedProduct._id, v)}>-</button>
+                        <button onClick={() => removeFromCart(selectedProduct._id, v)}>-</button>
                       </div>
                     )}
                   </div>
@@ -337,7 +344,7 @@ const StoreMenuPage = () => {
               })}
             </div>
             <div className="modal-actions mt-3">
-              <button className="cancel-btn" onClick={()=>setSelectedProduct(null)}>تم</button>
+              <button className="cancel-btn" onClick={() => setSelectedProduct(null)}>تم</button>
             </div>
           </div>
         </div>
@@ -349,7 +356,7 @@ const StoreMenuPage = () => {
             <h3>تغيير المطعم؟</h3>
             <p>عندك منتجات في سلة {cartData.storeName}، لو كملت السلة القديمة هتتمسح.</p>
             <div className="modal-actions">
-              <button className="cancel-btn" onClick={() => {setShowClearModal(false); setPendingVariant(null); setPendingProduct(null)}}>إلغاء</button>
+              <button className="cancel-btn" onClick={() => { setShowClearModal(false); setPendingVariant(null); setPendingProduct(null) }}>إلغاء</button>
               <button className="confirm-btn" onClick={confirmClearCart}>امسح وضيف</button>
             </div>
           </div>
