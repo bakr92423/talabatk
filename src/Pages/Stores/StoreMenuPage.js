@@ -50,10 +50,11 @@ const StoreMenuPage = () => {
     setModalVariant(null);
   };
 
+  // price هو سعر البيع، و priceAfterDiscount هو السعر قبل الخصم
   const getModalPrice = () => {
     if (!viewProduct) return 0;
-    if (modalVariant) return Number(modalVariant?.priceAfterDiscount || modalVariant?.price || 0);
-    return Number(viewProduct?.priceAfterDiscount || viewProduct?.price || 0);
+    if (modalVariant) return Number(modalVariant?.price || 0);
+    return Number(viewProduct?.price || 0);
   };
 
   const addFromModal = () => {
@@ -87,10 +88,10 @@ const StoreMenuPage = () => {
   }
 
   const getPriceForKey = (product, cartKey) => {
-    if (!cartKey.includes('__')) return Number(product?.priceAfterDiscount || product?.price || 0)
+    if (!cartKey.includes('__')) return Number(product?.price || 0)
     const size = cartKey.split('__')[1]
     const variant = product?.variants?.find(v => v.size === size)
-    return Number(variant?.priceAfterDiscount || variant?.price || product?.price || 0)
+    return Number(variant?.price || product?.price || 0)
   }
 
   useEffect(() => {
@@ -232,14 +233,15 @@ const StoreMenuPage = () => {
             const productId = product._id || product.id;
             const qty = getProductQty(productId);
             const hasVariants = product.variants && product.variants.length > 0
-            const displayPrice = hasVariants ? Math.min(...product.variants.map(v => Number(v.priceAfterDiscount || v.price))) : (product.priceAfterDiscount || product.price)
+            const displayPrice = hasVariants ? Math.min(...product.variants.map(v => Number(v.price))) : product.price
 
             // === حساب العرض ===
+            // price = سعر البيع، priceAfterDiscount = السعر قبل الخصم
             const cheapestVariant = hasVariants
-              ? [...product.variants].sort((a, b) => Number(a.priceAfterDiscount || a.price) - Number(b.priceAfterDiscount || b.price))[0]
+              ? [...product.variants].sort((a, b) => Number(a.price) - Number(b.price))[0]
               : null
-            const oldPrice = Number(cheapestVariant ? cheapestVariant.price : product.price)
-            const newPrice = Number(cheapestVariant ? (cheapestVariant.priceAfterDiscount || cheapestVariant.price) : (product.priceAfterDiscount || product.price))
+            const newPrice = Number(cheapestVariant ? cheapestVariant.price : product.price)
+            const oldPrice = Number(cheapestVariant ? cheapestVariant.priceAfterDiscount : product.priceAfterDiscount)
             const saved = oldPrice - newPrice
             const isOffer = selectedCat === "العروض" && saved > 0
 
