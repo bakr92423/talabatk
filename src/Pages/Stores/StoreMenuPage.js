@@ -241,9 +241,9 @@ const StoreMenuPage = () => {
               ? [...product.variants].sort((a, b) => Number(a.price) - Number(b.price))[0]
               : null
             const newPrice = Number(cheapestVariant ? cheapestVariant.price : product.price)
-            const oldPrice = Number(cheapestVariant ? cheapestVariant.priceAfterDiscount : product.priceAfterDiscount)
+            const oldPrice = Number(cheapestVariant?.priceAfterDiscount || product.priceAfterDiscount)
             const saved = oldPrice - newPrice
-            const isOffer = selectedCat === "العروض" && saved > 0
+            const isOffer = saved > 0
 
             return (
               <div key={productId} className={`product-card col-6 col-md-4 col-lg-2 mb-2 ${isOffer ? 'offer-card' : ''}`} onClick={() => openProductModal(product)} style={{ cursor: 'pointer' }}>
