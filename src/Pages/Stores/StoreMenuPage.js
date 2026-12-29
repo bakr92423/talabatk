@@ -196,7 +196,7 @@ const StoreMenuPage = () => {
     closeProductModal();
   };
 
-  const filteredProducts = products.filter(p => p.isActive !== false && p.category?.name === selectedCat);
+  const filteredProducts = products.filter(p => p.isActive !== false && (p.category?.name || "").trim() === selectedCat);
 
   const getProducts = async () => {
     const getData = await axios.get(`${URL}/api/store/${slug}/products`, { headers: { "Content-Type": "application/json" } })
@@ -204,10 +204,11 @@ const StoreMenuPage = () => {
     setProducts(resData)
 
     const active = resData.filter(p => p.isActive !== false)
-    let cats = [...new Set(active.map(p => p.category?.name || "عام"))]
+    let cats = [...new Set(active.map(p => (p.category?.name || "عام").trim()))]
 
-    // العروض الأول لو فيها منتجات، ولو فاضية مش هتظهر أصلًا
-    cats = cats.sort((a, b) => (a === "العروض" ? -1 : b === "العروض" ? 1 : 0))
+    // العروض آخر قسم
+    const isOffers = (c) => c.includes("عروض")
+    cats = [...cats.filter(c => !isOffers(c)), ...cats.filter(isOffers)]
 
     setCategories(cats)
     setSelectedCat(prev => cats.includes(prev) ? prev : (cats[0] || ""))
