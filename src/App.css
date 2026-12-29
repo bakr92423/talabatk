@@ -490,6 +490,15 @@
 @keyframes slideUp{ from{ transform: translateY(100%);} to{ transform: translateY(0);} }
 @keyframes fadeIn{ from{ opacity: 0;} to{ opacity: 1;} }
 
+.offer-card .product-img { position: relative; }
+.offer-badge {
+  position: absolute; top: 8px; inset-inline-start: 8px;
+  background: #e53935; color: #fff; font-size: 12px; font-weight: bold;
+  padding: 3px 8px; border-radius: 20px; z-index: 2;
+}
+.offer-price { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.offer-price .old-price { text-decoration: line-through; color: #999; font-size: 0.85em; font-weight: normal; }
+
 
 /* storePageMenue */
 /* cart */

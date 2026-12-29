@@ -87,7 +87,7 @@ const StoreMenuPage = () => {
   }
 
   const getPriceForKey = (product, cartKey) => {
-    if (!cartKey.includes('__')) return Number(product?.price || 0)
+    if (!cartKey.includes('__')) return Number(product?.priceAfterDiscount || product?.price || 0)
     const size = cartKey.split('__')[1]
     const variant = product?.variants?.find(v => v.size === size)
     return Number(variant?.priceAfterDiscount || variant?.price || product?.price || 0)
@@ -232,9 +232,19 @@ const StoreMenuPage = () => {
             const productId = product._id || product.id;
             const qty = getProductQty(productId);
             const hasVariants = product.variants && product.variants.length > 0
-            const displayPrice = hasVariants ? Math.min(...product.variants.map(v => Number(v.price))) : product.price
+            const displayPrice = hasVariants ? Math.min(...product.variants.map(v => Number(v.priceAfterDiscount || v.price))) : (product.priceAfterDiscount || product.price)
+
+            // === حساب العرض ===
+            const cheapestVariant = hasVariants
+              ? [...product.variants].sort((a, b) => Number(a.priceAfterDiscount || a.price) - Number(b.priceAfterDiscount || b.price))[0]
+              : null
+            const oldPrice = Number(cheapestVariant ? cheapestVariant.price : product.price)
+            const newPrice = Number(cheapestVariant ? (cheapestVariant.priceAfterDiscount || cheapestVariant.price) : (product.priceAfterDiscount || product.price))
+            const saved = oldPrice - newPrice
+            const isOffer = selectedCat === "العروض" && saved > 0
+
             return (
-              <div key={productId} className="product-card col-6 col-md-4 col-lg-2 mb-2" onClick={() => openProductModal(product)} style={{ cursor: 'pointer' }}>
+              <div key={productId} className={`product-card col-6 col-md-4 col-lg-2 mb-2 ${isOffer ? 'offer-card' : ''}`} onClick={() => openProductModal(product)} style={{ cursor: 'pointer' }}>
                 <div className="product-img">
                   <img
                     src={getOptimizedImage(product.img || product.image, 300)}
@@ -242,9 +252,17 @@ const StoreMenuPage = () => {
                     loading="lazy"
                     decoding="async"
                   />
+                  {isOffer && <span className="offer-badge">وفر {saved} جنيه</span>}
                 </div>
                 <h3>{product.name}</h3>
-                <p className="price">{hasVariants ? `من ${displayPrice} جنيه` : `${product.price} جنيه`}</p>
+                {isOffer ? (
+                  <p className="price offer-price">
+                    <span className="new-price">{hasVariants ? `من ${newPrice}` : newPrice} جنيه</span>
+                    <span className="old-price">{oldPrice} جنيه</span>
+                  </p>
+                ) : (
+                  <p className="price">{hasVariants ? `من ${displayPrice} جنيه` : `${displayPrice} جنيه`}</p>
+                )}
 
                 {qty === 0 ? (
                   <button className="add-btn" onClick={(e) => { e.stopPropagation(); addToCart(productId); }}>{hasVariants ? 'اختر الحجم +' : 'إضافة +'}</button>
