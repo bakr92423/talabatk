@@ -12,6 +12,8 @@
   box-shadow: 0 2px 10px rgba(0,0,0,0.07);
   padding: 12px 0;
   z-index: 1000;
+  position: sticky;
+  top: 0;
 }
 
 .logo {
@@ -306,9 +308,9 @@
   padding-bottom: 15px;
   scrollbar-width: none;
   position: sticky;
-  top: 0;
+  top: 65px;
   background: #f8f8f8;
-  z-index: 10;
+  z-index: 999;
   padding-top: 5px;
   flex-wrap: nowrap;
   justify-content: flex-start;
